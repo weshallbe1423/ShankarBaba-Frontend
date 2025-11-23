@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_BASE = 'http://localhost:3000/api';
+const API_BASE = 'https://shankar-backend-k8l1.onrender.com/api';
 
 export const api = {
   getMatkaList: () => axios.get(`${API_BASE}/analysis/game-list`),

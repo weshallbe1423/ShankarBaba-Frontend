@@ -1,96 +1,69 @@
-import axios from 'axios';
+import axios from "axios";
 
-const API_BASE_URL = 'https://shankar-backend-k8l1.onrender.com/api';
+const API_BASE_URL = process.env.REACT_APP_API_URL || "https://shankar-backend-k8l1.onrender.com/api";
 
 class AuthService {
   constructor() {
     this.api = axios.create({
       baseURL: API_BASE_URL,
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: { "Content-Type": "application/json" },
+      withCredentials: true // 🔥 Important for session/JWT
     });
   }
 
-  // Register new user
   async register(userData) {
-    try {
-      const response = await this.api.post('/auth/register', userData);
-      return response.data;
-    } catch (error) {
-      throw error.response?.data || error;
-    }
+    return this.request("/auth/register", userData);
   }
 
-  // Verify Email OTP
   async verifyEmail(email, otp) {
-    try {
-      const response = await this.api.post('/auth/verify-email', { email, otp });
-      return response.data;
-    } catch (error) {
-      throw error.response?.data || error;
-    }
+    return this.request("/auth/verify-email", { email, otp });
   }
 
-  // Verify Mobile OTP
   async verifyMobile(mobile, otp) {
-    try {
-      const response = await this.api.post('/auth/verify-mobile', { mobile, otp });
-      return response.data;
-    } catch (error) {
-      throw error.response?.data || error;
-    }
+    return this.request("/auth/verify-mobile", { mobile, otp });
   }
 
-  // Login
   async login(identifier, password) {
-    try {
-      const response = await this.api.post('/auth/login', { identifier, password });
-      
-      // Store user data in localStorage
-      if (response.data.success) {
-        localStorage.setItem('user', JSON.stringify(response.data.data));
-      }
-      
-      return response.data;
-    } catch (error) {
-      throw error.response?.data || error;
+    const response = await this.request("/auth/login", { identifier, password });
+
+    if (response.success && typeof window !== "undefined") {
+      localStorage.setItem("user", JSON.stringify(response.data));
     }
+
+    return response;
   }
 
-  // Resend OTP
   async resendOTP(identifier) {
-    try {
-      const response = await this.api.post('/auth/resend-otp', { identifier });
-      return response.data;
-    } catch (error) {
-      throw error.response?.data || error;
+    return this.request("/auth/resend-otp", { identifier });
+  }
+
+  logout() {
+    if (typeof window !== "undefined") {
+      localStorage.removeItem("user");
     }
   }
 
-  // Logout
-  logout() {
-    localStorage.removeItem('user');
-  }
-
-  // Get current user
   getCurrentUser() {
-    const user = localStorage.getItem('user');
+    if (typeof window === "undefined") return null;
+    const user = localStorage.getItem("user");
     return user ? JSON.parse(user) : null;
   }
 
-  // Check if user is authenticated
   isAuthenticated() {
     return this.getCurrentUser() !== null;
   }
 
-  // Get user profile
   async getProfile(userId) {
+    return this.api.get(`/auth/profile/${userId}`).then(res => res.data);
+  }
+
+  // 🔹 Wrapper for better error handling
+  async request(url, payload) {
     try {
-      const response = await this.api.get(`/auth/profile/${userId}`);
+      const response = await this.api.post(url, payload);
       return response.data;
     } catch (error) {
-      throw error.response?.data || error;
+      throw error.response?.data || { message: "Network error" };
     }
   }
 }

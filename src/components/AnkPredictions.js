@@ -1,52 +1,56 @@
-import React from 'react';
+import React from "react";
+import "../css/MethodGroup.css"; // ⬅️ import CSS file
 
-const AnkPredictions = ({ predictions, dateGuesses }) => {
-  const getBestAnkToBet = () => {
-    if (!dateGuesses || !predictions.ankPredictions) return [];
-    
-    const base_array = dateGuesses.guesses;
-    const openAnk = predictions.topOpenSums.join(',');
-    const closeAnk = predictions.topCloseSums.join(',');
-    const predictedAnks = predictions.ankPredictions.finalAnkPredictions
-      .slice(0, 3)
-      .map(a => a.ank.toString());
-    
-    const arrays = [openAnk, closeAnk, ...predictedAnks];
-    return base_array.filter(x => arrays.some(arr => arr.includes(x.toString())));
+const AnkPredictions = ({ predictions }) => {
+  if (!predictions?.precise4JodiPredictions?.detailedPredictions) {
+    return <div className="mg-no-data">No data</div>;
+  }
+
+  const detailed = predictions.precise4JodiPredictions.detailedPredictions;
+
+  // STEP 1: Sort by score → take TOP 5
+  const topFive = [...detailed]
+    .sort((a, b) => b.totalScore - a.totalScore)
+    .slice(0, 5);
+
+  // Allowed pattern logic
+  const allowedPattern = ["12", "23"];
+
+  // STEP 3: Grouping Logic
+  const groups = {
+    matrix: [],
+    pattern: [],
+    gap: []
   };
 
-  const bestAnks = getBestAnkToBet();
+  topFive.forEach((item) => {
+    item.methods.forEach((method) => {
+      if (method === "matrix") groups.matrix.push(item.jodi);
+      if (method === "gap") groups.gap.push(item.jodi);
+      if (method === "pattern" && allowedPattern.includes(item.jodi)) {
+        groups.pattern.push(item.jodi);
+      }
+    });
+  });
 
   return (
-    <div className="ank-predictions">
-      {bestAnks.length > 0 ? (
-        <div className="best-anks">
-          <h4>🎯 Recommended Anks</h4>
-          <div className="ank-list highlighted">
-            {bestAnks.map((ank, index) => (
-              <span key={index} className="ank highlighted">{ank}</span>
-            ))}
-          </div>
-        </div>
-      ) : (
-        <div className="no-prediction">No strong predictions available</div>
-      )}
+    <div className="mg-container">
+      <h3 className="mg-title">🧠 Method Wise Predictions</h3>
 
-      {predictions.ankPredictions && (
-        <div className="ank-details">
-          <h4>🔮 Predicted Top Anks</h4>
-          <div className="ank-list">
-            {predictions.ankPredictions.finalAnkPredictions
-              .slice(0, 5)
-              .map((pred, index) => (
-                <div key={index} className="ank-item">
-                  <span className="ank">{pred.ank}</span>
-                  <span className="score">({pred.score})</span>
-                </div>
-              ))}
-          </div>
-        </div>
-      )}
+      <div className="mg-row">
+        <span className="mg-label mg-matrix">Matrix:</span>
+        <span className="mg-values">{groups.matrix.join(", ")}</span>
+      </div>
+
+      <div className="mg-row">
+        <span className="mg-label mg-pattern">Pattern:</span>
+        <span className="mg-values">{groups.pattern.join(", ")}</span>
+      </div>
+
+      <div className="mg-row">
+        <span className="mg-label mg-gap">Gap:</span>
+        <span className="mg-values">{groups.gap.join(", ")}</span>
+      </div>
     </div>
   );
 };

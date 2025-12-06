@@ -9,6 +9,39 @@ class AuthService {
       headers: { "Content-Type": "application/json" },
       withCredentials: true // 🔥 Important for session/JWT
     });
+
+    this.setupInterceptors();
+  }
+
+  setupInterceptors() {
+    // Add token to all requests automatically
+    this.api.interceptors.request.use(
+      (config) => {
+        const token = this.getToken();
+        if (token) {
+          config.headers.Authorization = `Bearer ${token}`;
+        }
+        return config;
+      },
+      (error) => {
+        return Promise.reject(error);
+      }
+    );
+
+    // Handle token expiry globally
+    this.api.interceptors.response.use(
+      (response) => response,
+      (error) => {
+        if (error.response?.status === 401) {
+          this.logout();
+          // Redirect to login if we're in browser environment
+          if (typeof window !== "undefined") {
+            window.location.href = '/login';
+          }
+        }
+        return Promise.reject(error);
+      }
+    );
   }
 
   async register(userData) {
@@ -26,8 +59,9 @@ class AuthService {
   async login(identifier, password) {
     const response = await this.request("/auth/login", { identifier, password });
 
-    if (response.success && typeof window !== "undefined") {
-      localStorage.setItem("user", JSON.stringify(response.data));
+    if (response.success && response.data?.token && typeof window !== "undefined") {
+      this.setToken(response.data.token);
+      this.setUser(response.data);
     }
 
     return response;
@@ -37,9 +71,23 @@ class AuthService {
     return this.request("/auth/resend-otp", { identifier });
   }
 
-  logout() {
+  // 🔹 JWT Token Management
+  setToken(token) {
     if (typeof window !== "undefined") {
-      localStorage.removeItem("user");
+      localStorage.setItem("token", token);
+    }
+  }
+
+  getToken() {
+    if (typeof window === "undefined") return null;
+    return localStorage.getItem("token");
+  }
+
+  setUser(userData) {
+    if (typeof window !== "undefined") {
+      // Store user data without token (token is stored separately)
+      const { token, ...userWithoutToken } = userData;
+      localStorage.setItem("user", JSON.stringify(userWithoutToken));
     }
   }
 
@@ -49,8 +97,17 @@ class AuthService {
     return user ? JSON.parse(user) : null;
   }
 
+  logout() {
+    if (typeof window !== "undefined") {
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+    }
+  }
+
   isAuthenticated() {
-    return this.getCurrentUser() !== null;
+    const token = this.getToken();
+    const user = this.getCurrentUser();
+    return !!(token && user);
   }
 
   async getProfile(userId) {

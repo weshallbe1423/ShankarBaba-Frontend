@@ -22,21 +22,24 @@ const Login = ({ onSwitchToRegister }) => {
   };
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    setError('');
+  e.preventDefault();
+  setLoading(true);
+  setError('');
 
-    try {
-      await login(formData.identifier, formData.password);
-      // Redirect to home page after successful login
+  try {
+    const result = await login(formData.identifier, formData.password);
+    if (result.success) {
       navigate('/');
-    } catch (error) {
-      console.error('Login failed:', error);
-      setError(error.error || error.message || 'Login failed');
-    } finally {
-      setLoading(false);
+    } else {
+      setError(result.message || 'Login failed');
     }
-  };
+  } catch (error) {
+    console.error('Login failed:', error);
+    setError(error.message || error.error || 'Login failed');
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <div className="auth-container">

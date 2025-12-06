@@ -14,6 +14,10 @@ import Login from './components/Login';
 import Register from './components/Register';
 import { api } from './services/api';
 import './App.css';
+//Subscription
+import SubscriptionManagement from './components/Subscription/SubscriptionManagement';
+import UserSubscription from './components/Subscription/UserSubscription';
+import SubscriptionAnalytics from './components/Subscription/SubscriptionAnalytics';
 
 // Protected Route Component
 const ProtectedRoute = ({ children }) => {
@@ -179,7 +183,7 @@ function AnalysisPage() {
           <AnalysisPanel data={analysisData} />
           
           <div className="predictions-grid">
-            <PredictionCard title="🎯 Best Ank to Bet" className="highlight">
+            <PredictionCard title="🎯 Best Jodi to Bet" className="highlight">
               <AnkPredictions 
                 predictions={analysisData.predictions} 
                 dateGuesses={dateGuesses}
@@ -285,7 +289,6 @@ function AuthWrapper() {
 }
 
 // Navigation Component with Auth
-// Navigation Component with Auth
 function AuthNavigation() {
   const { isAuthenticated, user, logout } = useAuth();
 
@@ -295,7 +298,6 @@ function AuthNavigation() {
     isAdmin: user?.role === 'admin' 
   });
 
-  // Clear separation between authenticated and unauthenticated states
   if (!isAuthenticated || !user) {
     return (
       <nav className="main-nav">
@@ -305,15 +307,19 @@ function AuthNavigation() {
     );
   }
 
-  // Authenticated state
   return (
     <nav className="main-nav">
       <Link to="/" className="nav-link">📊 Analysis</Link>
       
-      {/* Only show Data Management for the single admin user */}
+      {/* Subscription link for all users */}
+      <Link to="/my-subscription" className="nav-link">💎 My Subscription</Link>
+      
+      {/* Admin only links */}
       {user.role === 'admin' && (
         <>
           <Link to="/data-management" className="nav-link">📝 Data Management</Link>
+          <Link to="/subscription-management" className="nav-link">👑 Subscription Management</Link>
+          <Link to="/subscription-analytics" className="nav-link">📈 Subscription Analytics</Link>
           <span className="admin-badge">👑 Admin</span>
         </>
       )}
@@ -360,6 +366,31 @@ function App() {
                 element={
                   <ProtectedRoute>
                     <DataManagement />
+                  </ProtectedRoute>
+                } 
+              />
+              {/* Add new subscription routes */}
+              <Route 
+                path="/my-subscription" 
+                element={
+                  <ProtectedRoute>
+                    <UserSubscription />
+                  </ProtectedRoute>
+                } 
+              />
+              <Route 
+                path="/subscription-management" 
+                element={
+                  <ProtectedRoute>
+                    <SubscriptionManagement />
+                  </ProtectedRoute>
+                } 
+              />
+              <Route 
+                path="/subscription-analytics" 
+                element={
+                  <ProtectedRoute>
+                    <SubscriptionAnalytics />
                   </ProtectedRoute>
                 } 
               />

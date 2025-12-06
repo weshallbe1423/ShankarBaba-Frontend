@@ -1,0 +1,50 @@
+.mg-container {
+  background: #111;
+  padding: 15px;
+  border-radius: 10px;
+  margin-top: 20px;
+  color: white;
+  font-family: "Poppins", sans-serif;
+}
+
+.mg-title {
+  font-size: 1.2rem;
+  margin-bottom: 15px;
+  font-weight: bold;
+  color: #00e676;
+}
+
+.mg-row {
+  display: flex;
+  align-items: center;
+  margin: 6px 0;
+}
+
+.mg-label {
+  width: 90px;
+  font-weight: bold;
+  font-size: 1rem;
+}
+
+.mg-matrix {
+  color: #40c4ff; /* blue */
+}
+
+.mg-pattern {
+  color: #ffeb3b; /* yellow */
+}
+
+.mg-gap {
+  color: #ff5252; /* red */
+}
+
+.mg-values {
+  font-size: 1rem;
+  letter-spacing: 1px;
+}
+
+.mg-no-data {
+  padding: 10px;
+  color: #ccc;
+  text-align: center;
+}
